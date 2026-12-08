@@ -62,9 +62,11 @@ const COLS = {
   E:     h => /\(e\)$/.test(h),
   F:     h => /\(f\)$/.test(h),
   G:     h => /\(g\)$/.test(h),
-  lulus: h => h.replace(/\s/g, "").includes("(a+b+c+d+e+f+g)")
+  H:     h => /\(h\)$/.test(h),
+  // "Jumlah Lulus (A+B+C+...)" – tak kisah berapa huruf (G, H, I...) asalkan ada A+B+C
+  lulus: h => /^jumlahlulus\(a\+b\+c(\+[a-z])*\)$/.test(h.replace(/\s/g, ""))
 };
-const REQUIRED = { nama: "Nama Sekolah", kap: "Kapasiti", kelas: "Bilangan Bilik Darjah", lulus: "Jumlah Lulus (A+B+C+D+E+F+G)" };
+const REQUIRED = { nama: "Nama Sekolah", kap: "Kapasiti", kelas: "Bilangan Bilik Darjah", lulus: "Jumlah Lulus (A+B+C+...)" };
 
 function shortName(s) {
   const t = s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
@@ -90,7 +92,7 @@ function toRecords(rows) {
     if (!m) continue;                         // skip baris kosong / JUMLAH
     const k = g(r, "kap");
     if (!(k > 0)) continue;                   // skip sekolah tanpa kapasiti (cth. Pendidikan Khas)
-    const parts = { A: g(r,"A"), B: g(r,"B"), C: g(r,"C"), D: g(r,"D"), E: g(r,"E"), F: g(r,"F"), G: g(r,"G") };
+    const parts = { A: g(r,"A"), B: g(r,"B"), C: g(r,"C"), D: g(r,"D"), E: g(r,"E"), F: g(r,"F"), G: g(r,"G"), H: g(r,"H") };
     let l = g(r, "lulus");
     if (!l) l = Object.values(parts).reduce((a, b) => a + b, 0);
     const c = g(r, "kelas") || 1;
@@ -138,7 +140,7 @@ function detail(r) {
     ? `Sekolah ini <b style="color:var(--amb-tx)">penuh tepat</b> (100.0%): ${r.l} lulus, kapasiti ${r.k}.`
     : `Sekolah ini <b style="color:${s.tx}">boleh muat lagi ${-r.d} murid</b> (${pct(r.p*100)} terisi): ${r.l} lulus daripada kapasiti ${r.k}.`;
   const ln = (a, b, cl) => `<div class="ln"><span class="sec">${a}</span><span class="v" style="${b === 0 && !cl ? "color:var(--muted);" : ""}${cl ? `color:${cl}` : ""}">${b}</span></div>`;
-  const ap = [["A · Diluluskan sistem",x.A],["B · Lulus dari sekolah lain",x.B],["C · Kelulusan 5+ manual",x.C],["D · Kelulusan 6+ manual",x.D],["E · Rayuan online",x.E],["F · Bukan warganegara",x.F],["G · Lewat / ASBS",x.G]];
+  const ap = [["A · Diluluskan sistem",x.A],["B · Lulus dari sekolah lain",x.B],["C · Kelulusan 5+ manual",x.C],["D · Kelulusan 6+ manual",x.D],["E · Rayuan online",x.E],["F · Bukan warganegara",x.F],["G · Lewat / ASBS",x.G],["H · Murid tanpa dokumen",x.H]];
   return `<div class="dt"><div style="margin-bottom:10px"><i class="ti ti-info-circle" style="color:var(--acc)"></i> ${msg}</div><div class="dg">
     <div class="db"><div class="t" style="color:var(--acc)"><i class="ti ti-file-text"></i> Permohonan</div>${ln("Mohon 5+",r.m5)}${ln("Mohon 6+",r.m6)}${ln("Jumlah mohon",r.m5+r.m6)}${ln("Ke sekolah lain",r.keLain)}</div>
     <div class="db"><div class="t" style="color:var(--grn-tx)"><i class="ti ti-user-check"></i> Kelulusan</div>${ap.map(a => ln(a[0], a[1])).join("")}
